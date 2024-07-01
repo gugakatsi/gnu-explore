@@ -1,0 +1,94 @@
+1.
+
+Each process has associated with it a directory, 
+called its current working directory or simply working 
+directory, that is used in the resolution of 
+relative file names (see File Name Resolution). 
+
+2.
+
+When you log in and begin a new session, your working 
+directory is initially set to the home directory
+associated with your login account in 
+the system user database
+-  You can find any user’s home directory using the 
+    getpwuid or getpwnam functions; <see User Database>
+
+3.
+
+Users can change the working directory using shell 
+commands like cd.  
+- The functions described in this section are the 
+    primitives used by those commands and by
+    other programs for examining and changing 
+    the working directory. 
+
+4.
+
+Prototypes for these functions are declared in the header
+file <unistd.h>
+
+5.
+
+Function: char* getcwd (char *buffer, size_t size)
+- Preliminary: | MT-Safe | AS-Unsafe heap | 
+    AC-Unsafe mem fd | See POSIX Safety Concepts.
+- The getcwd function returns an absolute file name 
+    representing the current working directory, 
+    storing it in the character array buffer that you provide.
+        -  The size argument is how you tell the system 
+            the allocation size of buffer. 
+- The following errno error conditions are
+    defined for this function:
+    - EINVAL:     
+        The size argument is zero and buffer 
+        is not a null pointer.
+    - ERANGE:
+        The size argument is less than the length 
+        of the working directory name. You need to 
+        allocate a bigger array and try again.
+    - EACCES: 
+        Permission to read or search a component 
+        of the file name was denied. 
+6.
+
+Deprecated Function: char * getwd (char *buffer)
+
+7.
+
+Function: char * get_current_dir_name (void) 
+- Preliminary: | MT-Safe env | AS-Unsafe heap 
+    | AC-Unsafe mem fd | See POSIX Safety Concepts. 
+- The get_current_dir_name function is basically equivalent 
+    to getcwd (NULL, 0), except the value of the PWD 
+    environment variable is first examined, and if 
+    it does in fact correspond to the current directory, 
+    that value is returned.
+
+8.
+
+Function: int chdir (const char *filename)
+- Preliminary: | MT-Safe | AS-Safe 
+    | AC-Safe | See POSIX Safety Concepts. 
+- This function is used to set the process’s 
+    working directory to filename.     
+- The normal, successful return value from chdir is 0
+- The errno error conditions defined for this function are 
+    the usual file name syntax errors (see File Name Errors), 
+    plus ENOTDIR if the file filename is not a directory.  
+
+9.
+
+Function: int fchdir (int filedes)
+- Preliminary: | MT-Safe | AS-Safe | AC-Safe | See POSIX Safety Concepts. 
+- This function is used to set the process’s working 
+    directory to directory associated with the 
+    file descriptor filedes.
+- The following errno error conditions are defined for this function: 
+    - EACCES
+    - EBADF
+    - ENOTDIR
+    - EINTR: 
+        The function call was interrupt by a signal.
+    - EIO:
+        An I/O error occurred. 

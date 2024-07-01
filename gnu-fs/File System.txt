@@ -1,0 +1,18 @@
+1.
+
+This chapter describes the GNU C Library’s functions for 
+manipulating files. 
+- Unlike the input and output functions 
+(see Input/Output on Streams; 
+- see Low-Level Input/Output), 
+- these functions are concerned with operating on the 
+    files themselves rather than on their contents. 
+
+2.
+
+Among the facilities described in this chapter are 
+functions for: 
+- examining or modifying directories 
+- functions for renaming and deleting files 
+- and functions for examining and setting file attributes 
+- such as access permissions and modification times. 
