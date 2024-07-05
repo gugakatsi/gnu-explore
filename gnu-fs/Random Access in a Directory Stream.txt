@@ -1,0 +1,28 @@
+1.
+
+This section describes how to reread parts of a 
+directory that you have already read from an open directory stream. 
+All the symbols are declared in the header file dirent.h.
+
+2.
+
+Function: void rewinddir (DIR *dirstream)
+- The rewinddir function is used to reinitialize the directory stream dirstream, 
+  so that if you call readdir it returns information about 
+  the first entry in the directory again
+
+3.
+
+Function: long int telldir (DIR *dirstream) 
+- The telldir function returns the file 
+  position of the directory stream dirstream. 
+- You can use this value with seekdir to restore
+  the directory stream to that position.
+
+4.
+
+Function: void seekdir (DIR *dirstream, long int pos) 
+- The seekdir function sets the file position of the 
+  directory stream dirstream to pos
+
+

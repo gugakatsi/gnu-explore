@@ -1,0 +1,14 @@
+1.
+
+Directories are created with the mkdir function. (There is also a shell 
+command mkdir which does the same thing.)
+
+2.
+
+Function: int mkdir (const char *filename, mode_t mode) ¶
+- Preliminary: | MT-Safe | AS-Safe | AC-Safe | See POSIX Safety Concepts.
+- The mkdir function creates a new, empty directory with name filename.
+- The argument mode specifies the file permissions for the new directory file
+    - See The <Mode Bits for Access Permission>, for more information about this.
+- A return value of 0 indicates successful completion, and -1 indicates failure and other errors
+- To use this function, your program should include the header file sys/stat.h.

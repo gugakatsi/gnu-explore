@@ -1,0 +1,38 @@
+1.
+
+You can delete a file with unlink or remove.
+
+2.
+
+Deletion actually deletes a file name.
+- If this is the file’s only name, then the file is deleted as well
+- If the file has other remaining names (see Hard Links), it remains accessible under those names.
+
+3.
+
+Function: int unlink (const char *filename)
+- The unlink function deletes the file name filename
+- If this is a file’s sole name, the file itself is also deleted. 
+    (Actually, if any process has the file open when this happens, deletion 
+    is postponed until all processes have closed the file.)
+- The function unlink is declared in the header file unistd.h.
+- This function returns 0 on successful completion, and -1 on error.
+
+4.
+
+Function: int rmdir (const char *filename)
+- The rmdir function deletes a directory. The directory must be empty before it can be removed; 
+    in other words, it can only contain entries for . and ...
+- In most other respects, rmdir behaves like unlink. There 
+    are two additional errno error conditions defined for rmdir:
+    - ENOTEMPTY
+    - EEXIST
+        The directory to be deleted is not empty.
+
+5.
+
+Function: int remove (const char *filename)
+- This is the ISO C function to remove a file. It works like unlink for 
+    files and like rmdir for directories. remove is declared in stdio.h.
+
+

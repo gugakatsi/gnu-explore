@@ -1,0 +1,61 @@
+1.
+
+This section describes how to read directory
+entries from a directory stream, and how to 
+close the stream when you are done with it. 
+All the symbols are declared in the header file <dirent.h>
+
+2.
+
+Function: struct dirent * readdir (DIR *dirstream)
+- Preliminary: | MT-Safe | AS-Unsafe lock | AC-Unsafe lock | See POSIX Safety Concepts.
+- This function reads the next entry from the directory.
+    - It normally returns a pointer to a structure 
+      containing information about the file
+    - This structure is associated with the dirstream 
+      handle and can be rewritten by a subsequent call.
+- Portability Note: On some systems readdir may 
+  not return entries for . and .., even though 
+  these are always valid file names in any directory. 
+  See File Name Resolution.
+- If there are no more entries in the directory or an error is 
+  detected, readdir returns a null pointer
+- The following errno error conditions are defined for this function:
+    - EBADF
+        The dirstream argument is not valid.
+
+!!
+    To distinguish between an end-of-directory condition or an error, 
+    you must set errno to zero before calling readdir. 
+    To avoid entering an infinite loop, you should stop 
+    reading from the directory after the first error.
+!!
+
+4.
+
+Function: int readdir_r (DIR *dirstream, struct dirent *entry, struct dirent **result)
+- readdir_r allows you to provide your own buffer 
+  for the struct dirent, but it is less portable than readdir, 
+  and has problems with very long filenames (see below). 
+- We recommend you use readdir, but do not share DIR objects.
+
+5.
+
+...few more functions
+
+6.
+
+Function: int closedir (DIR *dirstream)
+- This function closes the directory stream dirstream. 
+  It returns 0 on success and -1 on failure.
+- The following errno error conditions are defined for this function:
+    - EBADF
+        The dirstream argument is not valid.
+
+
+
+
+
+
+
+

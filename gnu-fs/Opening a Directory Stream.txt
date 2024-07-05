@@ -1,0 +1,85 @@
+1.
+
+This section describes how to open a directory stream. 
+All the symbols are declared in the header file <dirent.h>
+
+2.
+
+Data Type: DIR
+- The DIR data type represents a directory stream.
+- You shouldn’t ever allocate objects of the struct dirent or DIR data types,
+  Instead, you refer to these objects using the pointers 
+  returned by the following functions
+
+3.
+
+Directory streams are a high-level interface. On Linux, 
+alternative interfaces for accessing directories using file 
+descriptors are available. See Low-level Directory Access.
+
+4.
+
+Function: DIR * opendir (const char *dirname) 
+- The opendir function opens and returns a directory 
+  stream for reading the directory whose file name 
+  is dirname. The stream has type DIR *.
+- If unsuccessful, opendir returns a null pointer
+- In addition to the usual file name errors
+  (see File Name Errors), 
+  the following errno error conditions 
+  are defined for this function:
+  - EACCES
+        Read permission is denied for the directory named by dirname.
+  - EMFILE
+        The process has too many files open.
+  - ENFILE
+        The entire system, or perhaps the file system which 
+        contains the directory, cannot support any additional open 
+        files at the moment. (This problem cannot happen on GNU/Hurd systems.)
+  - ENOMEM
+        Not enough memory available.
+
+5.
+
+The DIR type is typically implemented using a file descriptor, 
+and the opendir function in terms of the open function. 
+See Low-Level Input/Output. Directory streams and 
+the underlying file descriptors are closed on exec (see Executing a File).
+
+6.
+
+Function: DIR * fdopendir (int fd) 
+- The fdopendir function works just like opendir 
+  but instead of taking a file name and opening a 
+  file descriptor for the directory the caller is 
+  required to provide a file descriptor. 
+- This file descriptor is then used in subsequent 
+  uses of the returned directory stream object.
+- The caller must make sure the file descriptor is 
+  associated with a directory and it allows reading.
+
+7.
+
+In some situations it can be desirable to get hold of 
+the file descriptor which is created by the opendir call.
+- For instance, to switch the current working directory 
+  to the directory just read the fchdir 
+  function could be used
+- Historically the DIR type was exposed and programs could access the fields
+
+8.
+
+Function: int dirfd (DIR *dirstream)
+- Preliminary: | MT-Safe | AS-Safe | AC-Safe | See POSIX Safety Concepts.
+- The function dirfd returns the file descriptor 
+  associated with the directory stream dirstream
+- This descriptor can be used until the directory is closed with closedir
+- If the directory stream implementation is 
+  not using file descriptors the return value is -1.
+
+
+
+
+
+
+

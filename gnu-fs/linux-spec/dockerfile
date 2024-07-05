@@ -1,0 +1,18 @@
+# linux image
+FROM debian:latest
+
+# update and install packs for c 
+RUN apt-get update && \
+    apt-get install -y gcc libc6-dev
+
+# create a working dir
+WORKDIR /usr/src/gnu-fs-tests
+
+# Copy c code to 
+COPY . .
+
+# Compile c code
+RUN gcc -o make-spec-files ./make-spec-files.c
+
+# What command to run when container starts
+CMD ["sudo ./make-spec-files"]

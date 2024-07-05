@@ -1,0 +1,29 @@
+1.
+
+The rename function is used to change a file’s name.
+
+2.
+
+Function: int rename (const char *oldname, const char *newname) ¶
+- Preliminary: | MT-Safe | AS-Safe | AC-Safe | See POSIX Safety Concepts.
+- The rename function renames the file oldname to newname
+- The file formerly accessible under the name oldname is 
+    afterwards accessible as newname instead
+- (If the file had any other names aside from oldname, it continues to have those names.)
+- One special case for rename is when oldname and newname are two names for the same file
+    - The consistent way to handle this case is to delete oldname
+    - However, in this case POSIX requires that rename do nothing 
+        and report success—which is inconsistent
+    - We don’t know what your operating system will do.
+    - If oldname is not a directory, then any existing file named 
+        newname is removed during the renaming operation
+    - However, if newname is the name of a directory, rename fails in this case.
+    - ...contintues to being complex thing
+- If rename fails, it returns -1. In addition to the usual file 
+    name errors (see File Name Errors), the following errno error 
+    conditions are defined for this function:
+        - EACCES
+        - EBUSY
+        - ...
+
+

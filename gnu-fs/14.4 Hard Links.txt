@@ -1,0 +1,49 @@
+1.
+
+In POSIX systems, one file can have many names at the same time.
+All of the names are equally real, and no one of them is preferred to the others.
+
+2.
+
+To add a name to a file, use the link function. 
+(The new name is also called a hard link to the file.)
+- Creating a new link to a file does not copy the contents of the file;
+- it simply makes a new name by which the file can be known, 
+    in addition to the file’s existing name or names.
+
+3. 
+
+One file can have names in several directories, so the organization 
+of the file system is not a strict hierarchy or tree.
+
+4.
+
+In most implementations, it is not possible to have hard 
+links to the same file in multiple file systems.
+- link reports an error if you try to make a hard link to the 
+    file from another file system when this cannot be done.
+
+5.
+
+The prototype for the link function is declared in the header file <unistd.h>
+
+6.
+
+Function: int link (const char *oldname, const char *newname)
+- Preliminary: | MT-Safe | AS-Safe | AC-Safe | See POSIX Safety Concepts.
+- The link function makes a new link to the existing file named by oldname, 
+    under the new name newname.
+- This function returns a value of 0 if it is successful and -1 on failure
+...
+
+7.
+
+Function: int linkat (int oldfd, const char *oldname, int newfd, const char *newname, int flags)
+- The linkat function is analogous to the link function, 
+    except that it identifies its source and target using 
+    a combination of a file descriptor (referring to a directory) 
+    and a pathname
+
+
+
+

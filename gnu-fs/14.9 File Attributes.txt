@@ -1,0 +1,465 @@
+1.
+
+When you issue an ‘ls -l’ shell command on a file, it gives you information about the size of 
+the file, who owns it, when it was last modified, etc
+
+2.
+
+These are called the file attributes, and are associated with the 
+file itself and not a particular one of its names.
+
+3.
+
+- The meaning of the File Attributes
+- Reading the Attributes of a File
+- Testing the Type of a File
+- File Owner
+- The Mode Bits for Access Permission
+- How Your Access to a File is Decided
+- Assigning File Permissions
+- Testing Permission to Access a File
+- File Times
+- File Size
+- Storage Allocation
+
+4.
+
+[ The meaning of the File Attributes ]
+- When you read the attributes of a file, they come 
+    back in a structure called struct stat
+- This section describes the names of the attributes, 
+    their data types, and what they mean
+- For the functions to read the attributes of a file, 
+    see Reading the Attributes of a File.
+- The header file sys/stat.h declares all the symbols defined in this section.
+    []
+    - Data Type: struct stat
+    - Data Type: struct stat64
+    - Data Type: mode_t
+    - Data Type: ino_t
+    - Data Type: dev_t
+    - Data Type: nlink_t
+    - Data Type: blkcnt_t
+    []
+
+5.
+
+[ Reading the Attributes of a File ]
+- To examine the attributes of files, use the functions stat, fstat and lstat
+- They return the attribute information in a struct stat object
+- All three functions are declared in the header file sys/stat.h.
+    - Function: int stat (const char *filename, struct stat *buf) ¶
+    - Function: int fstat (int filedes, struct stat *buf) ¶
+    - Function: int lstat (const char *filename, struct stat *buf) ¶
+
+6.
+
+[ Testing the Type of a File ]
+- The file mode, stored in the st_mode field of the file attributes, 
+    contains two kinds of information:
+        -> the file type code, and the access permission bits
+- This section discusses only the type code, which you can use to tell whether 
+    the file is a directory, socket, symbolic link, and so on
+- For details about access permissions see The Mode Bits for Access Permission.
+
+- There are two ways you can access the file type information in a file mode
+    - Firstly, for each file type there is a predicate macro which examines 
+        a given file mode and returns whether it is of that type or not
+    - Secondly, you can mask out the rest of the file mode to leave just 
+        the file type code, and compare this against constants 
+        for each of the supported file types.
+
+- All of the symbols listed in this section are defined in the header file <sys/stat.h>
+
+- The following predicate macros test the type of a file, given the 
+    value m which is the st_mode field returned by stat on that file:
+        - Macro: int S_ISDIR (mode_t m)
+        - Macro: int S_ISCHR (mode_t m) ¶
+        - Macro: int S_ISBLK (mode_t m)
+        - ...
+
+7.
+
+[ File Owner ]
+- Every file has an owner which is one of the registered 
+    user names defined on the system
+- Each file also has a group which is one 
+    of the defined groups
+- The file owner can often be useful for 
+    showing you who edited the file 
+    (especially when you edit with GNU Emacs), 
+    but its main purpose is for access control.
+
+- The file owner and group play a role in determining 
+    access because the file has one set of access permission bits 
+    for the owner, another set that applies to users who belong 
+    to the file’s group, and a third set of bits 
+    that applies to everyone else
+- See How Your Access to a File is Decided, for the details 
+    of how access is decided based on this data.
+
+- When a file is created, its owner is set to the effective user 
+    ID of the process that creates it (see The Persona of a Process)
+- The file’s group ID may be set to either the effective group ID of the process, 
+    or the group ID of the directory that contains the file, depending on 
+    the system where the file is stored
+- When you access a remote file system, it behaves according to its own rules, 
+    not according to the system your program is running on.
+    - Thus, your program must be prepared to encounter either kind of 
+        behavior no matter what kind of system you run it on.
+
+- You can change the owner and/or group owner of an existing file using the 
+    <chown> function. This is the primitive for the <chown> and <chgrp> shell commands.
+
+- The prototype for this function is declared in unistd.h.
+
+    - Function: int chown (const char *filename, uid_t owner, gid_t group) ¶
+    - Function: int fchown (int filedes, uid_t owner, gid_t group) ¶
+
+
+8.
+
+[ 14.9.5 The Mode Bits for Access Permission ]
+- The file mode, stored in the st_mode field of the file attributes, 
+    contains two kinds of information: the file type 
+    code, and the access permission bits
+- This section discusses only the access permission bits, 
+    which control who can read or write the file
+- See Testing the Type of a File, for information about the file type code.
+
+- All of the symbols listed in this section are defined in the header file sys/stat.h.
+
+- These symbolic constants are defined for the file mode bits that 
+    control access permission for the file:
+        - S_IRUSR
+            S_IREAD ¶
+            Read permission bit for the owner of the file. On many systems this bit is 0400. S_IREAD is an obsolete synonym provided for BSD compatibility.
+
+            S_IWUSR
+            S_IWRITE
+            Write permission bit for the owner of the file. Usually 0200. S_IWRITE is an obsolete synonym provided for BSD compatibility.
+
+            S_IXUSR
+            S_IEXEC
+            Execute (for ordinary files) or search (for directories) permission bit for the owner of the file. Usually 0100. S_IEXEC is an obsolete synonym provided for BSD compatibility.
+
+            S_IRWXU
+            This is equivalent to ‘(S_IRUSR | S_IWUSR | S_IXUSR)’.
+
+            S_IRGRP
+            Read permission bit for the group owner of the file. Usually 040.
+            .....
+
+
+9.
+
+[ 14.9.6 How Your Access to a File is Decided ]
+- Recall that the operating system normally decides access permission for a 
+    file based on the effective user and group IDs of the process and 
+    its supplementary group IDs, together with the file’s owner, 
+    group and permission bits
+
+- If the effective user ID of the process matches the 
+    owner user ID of the file, then permissions for read, 
+    write, and execute/search are controlled by the 
+    corresponding “user” (or “owner”) bits
+    - Likewise, if any of the effective group ID or supplementary group IDs 
+        of the process matches the group owner ID of the file, then permissions 
+        are controlled by the “group” bits
+    - Otherwise, permissions are controlled by the “other” bits.
+
+- Privileged users, like ‘root’, can access any file regardless of its permission bits
+    - As a special case, for a file to be executable even by a privileged user, 
+        at least one of its execute bits must be set.
+
+10.
+
+[ 14.9.7 Assigning File Permissions ]
+- The primitive functions for creating files (for example, open or mkdir) 
+    take a mode argument, which specifies the file permissions 
+    to give the newly created file
+- This mode is modified by the process’s file creation mask, 
+    or umask, before it is used.
+
+- The bits that are set in the file creation mask identify permissions that 
+    are always to be disabled for newly created files
+- For example, if you set all the “other” access bits in the mask, 
+    then newly created files are not accessible at all to processes in 
+    the “other” category, even if the mode argument passed to the create 
+    function would permit such access.
+- In other words, the file creation mask is 
+    the complement of the ordinary access 
+    permissions you want to grant.
+
+- Programs that create files typically specify a mode argument 
+    that includes all the permissions that make 
+    sense for the particular file
+- For an ordinary file, this is typically read and write 
+    permission for all classes of users.
+- These permissions are then restricted as specified by 
+    the individual user’s own file creation mask.
+
+- To change the permission of an existing file given its name, call <chmod> .
+- This function uses the specified permission 
+    bits and ignores the file creation mask.
+
+- In normal use, the file creation mask is initialized 
+    by the user’s login shell (using the umask shell command), 
+    and inherited by all subprocesses
+- Application programs normally don’t need to worry about 
+    the file creation mask. It will automatically do what it is supposed to do.
+
+- When your program needs to create a file and bypass the umask for 
+    its access permissions, the easiest way to do this is to use 
+    fchmod after opening the file, rather than changing the umask
+- In fact, changing the umask is usually done only by shells. 
+    They use the umask function.
+
+- The functions in this section are declared in sys/stat.h.
+
+- Function: mode_t umask (mode_t mask)
+    - The umask function sets the file creation 
+        mask of the current process to mask, and 
+        returns the previous value of the file creation mask.
+    - However, on GNU/Hurd systems it is better to use getumask if you 
+        just want to read the mask value, because it is reentrant.
+
+- Function: mode_t getumask (void)
+    - Return the current value of the file creation mask for 
+        the current process.
+    - This function is a GNU extension and is only available on GNU/Hurd systems.
+
+- Function: int chmod (const char *filename, mode_t mode) 
+    - The chmod function sets the access permission bits 
+        for the file named by filename to mode.
+    - If filename is a symbolic link, chmod changes the 
+        permissions of the file pointed to by the link, 
+        not those of the link itself.
+    - This function returns 0 if successful and -1 if not. 
+        In addition to the usual file name errors
+    
+- Function: int fchmod (int filedes, mode_t mode) 
+    - This is like chmod, except that it changes the permissions of the 
+        currently open file given by filedes.
+
+11.
+
+[14.9.8 Testing Permission to Access a File]
+- In some situations it is desirable to allow programs to access files 
+    or devices even if this is not possible with the permissions 
+    granted to the user
+- One possible solution is to set the setuid-bit of the program file
+- If such a program is started the effective user ID of the 
+    process is changed to that of the owner of the program file
+- So to allow write access to files like /etc/passwd, 
+  which normally can be written only by the super-user, 
+  the modifying program will have to be owned by root and 
+  the setuid-bit must be set.
+
+- But besides the files the program is intended to change the user should not 
+    be allowed to access any file to which s/he would not have access anyway
+- The program therefore must explicitly check whether the user would have the 
+    necessary access to a file, before it reads or writes the file.
+
+- To do this, use the function <access>, which checks for access permission based 
+    on the process’s real user ID rather than the effective user ID
+    - (The setuid feature does not alter the real user ID, so 
+        it reflects the user who actually ran the program.)
+
+- There is another way you could check this access, which is easy to describe,
+  but very hard to use
+    - This is to examine the file mode bits and mimic the system’s own access computation
+    - This method is undesirable because many systems have additional access control features
+    - your program cannot portably mimic them, and you would not want to try to keep track of
+      the diverse features that different systems have
+    - Using access is simple and automatically does whatever is appropriate 
+      for the system you are using.
+
+- access is only appropriate to use in setuid programs. A non-setuid program will 
+    always use the effective ID rather than the real ID.
+
+- The symbols in this section are declared in unistd.h.
+
+- Function: int access (const char *filename, int how)
+    - The access function checks to see whether the file named by filename 
+        can be accessed in the way specified by the how argument
+    - The how argument either can be the bitwise OR of the flags 
+        R_OK, W_OK, X_OK, or the existence test F_OK.
+    - This function uses the real user and group IDs of the calling process, 
+        rather than the effective IDs, to check for access permission
+    - As a result, if you use the function from a setuid or setgid program 
+      (see How an Application Can Change Persona), it gives information relative 
+      to the user who actually ran the program.
+    - The return value is 0 if the access is permitted, and -1 otherwise
+    - 
+- Macro: int R_OK ¶
+    Flag meaning test for read permission.
+- Macro: int W_OK ¶
+    Flag meaning test for write permission.
+- Macro: int X_OK ¶
+    Flag meaning test for execute/search permission.
+- Macro: int F_OK
+    Flag meaning test for existence of the file.
+
+
+12.
+
+[14.9.9 File Times]
+- Each file has three time stamps associated with it: 
+    its access time, its modification time, and its attribute modification time
+- These correspond to the st_atime, st_mtime, and st_ctime members 
+    of the stat structure; see File Attributes.
+
+- All of these times are represented in calendar time format, as time_t objects
+- This data type is defined in time.h
+- For more information about representation and manipulation of 
+    time values, see Calendar Time.
+
+- Reading from a file updates its access time attribute, and 
+    writing updates its modification time
+- When a file is created, all three time stamps for that file 
+    are set to the current time
+- In addition, the attribute change time and modification time fields of the 
+    directory that contains the new entry are updated.
+
+- Adding a new name for a file with the link function updates the 
+    attribute change time field of the file being linked, and 
+    both the attribute change time and modification time fields 
+    of the directory containing the new name
+- These same fields are affected if a file name is 
+    deleted with unlink, remove or rmdir
+- Renaming a file with rename affects only the attribute change 
+    time and modification time fields of the two parent directories involved, 
+    and not the times for the file being renamed.
+
+- Changing the attributes of a file (for example, with chmod) 
+    updates its attribute change time field.
+
+- You can also change some of the time stamps of a file explicitly 
+    using the utime function—all except the attribute change time. 
+    You need to include the header file <utime.h> to use this facility.
+
+- Data Type: struct utimbuf ¶
+    - The utimbuf structure is used with the utime function to specify 
+        new access and modification times for a file. 
+        It contains the following members:
+            - time_t actime
+            - time_t modtime    
+
+- Function: int utime (const char *filename, const struct utimbuf *times) ¶
+    - This function is used to modify the file times associated 
+        with the file named filename.
+    - If times is a null pointer, then the access and modification 
+        times of the file are set to the current time. Otherwise, 
+        they are set to the values from the actime and modtime 
+        members (respectively) of the utimbuf structure 
+        pointed to by times.
+    - The attribute modification time for the file is set to the current 
+        time in either case (since changing the time stamps is itself a 
+        modification of the file attributes).
+    - The utime function returns 0 if successful and -1 on failure
+    - Each of the three time stamps has a corresponding microsecond part, 
+        which extends its resolution
+    - These fields are called st_atime_usec, st_mtime_usec, and st_ctime_usec; 
+      each has a value between 0 and 999,999, 
+      which indicates the time in microseconds
+    - They correspond to the tv_usec field of a timeval 
+      structure; see Time Types.
+
+- Function: int utimes (const char *filename, const struct timeval tvp[2]) ¶
+
+- Function: int lutimes (const char *filename, const struct timeval tvp[2])
+
+- Function: int futimes (int fd, const struct timeval tvp[2]) ¶
+
+12.
+
+[14.9.10 File Size]
+- Normally file sizes are maintained automatically
+    - A file begins with a size of 0 and is automatically extended
+         when data is written past its end. 
+    - It is also possible to empty a file completely 
+        by an open or fopen call.
+
+- However, sometimes it is necessary to reduce the size of a file
+    - This can be done with the truncate and ftruncate function
+    - They were introduced in BSD Unix. ftruncate was later added to POSIX.1.
+
+- Some systems allow you to extend a file (creating holes) with these functions
+    - This is useful when using memory-mapped I/O (see Memory-mapped I/O), 
+        where files are not automatically extended
+    - However, it is not portable but must be implemented if mmap allows 
+        mapping of files (i.e., _POSIX_MAPPED_FILES is defined).
+
+- Using these functions on anything other than a 
+    regular file gives undefined results
+    - On many systems, such a call will appear to succeed, 
+        without actually accomplishing anything.
+
+- Function: int truncate (const char *filename, off_t length) 
+    - Preliminary: | MT-Safe | AS-Safe | AC-Safe | See POSIX Safety Concepts.
+    - The truncate function changes the size of filename to length
+        - If length is shorter than the previous length, data at the end will be lost
+        - The file must be writable by the user to perform this operation.
+    - If length is longer, holes will be added to the end
+        - However, some systems do not support this feature and 
+            will leave the file unchanged.
+    - When the source file is compiled with _FILE_OFFSET_BITS == 64 the 
+        truncate function is in fact truncate64 and the type off_t has 64 
+        bits which makes it possible to handle files up to 2^63 bytes in length.
+    - The return value is 0 for success, or -1 for an error
+
+- Function: int ftruncate (int fd, off_t length)
+    - This is like truncate, but it works on a file descriptor fd for an 
+        opened file instead of a file name to identify the object
+    - The file must be opened for writing to successfully 
+        carry out the operation.
+    - The POSIX standard leaves it implementation defined what happens if the 
+        specified new length of the file is bigger than the original size
+    - ftruncate is especially useful in combination with mmap
+        - Since the mapped region must have a fixed size one cannot enlarge 
+            the file by writing something beyond the last mapped page
+        - Instead one has to enlarge the file itself and then remap the 
+            file with the new size. The example below shows how this works. 
+    - The return value is 0 for success, or -1 for an error. 
+
+13.
+
+[14.9.11 Storage Allocation]
+- Most file systems support allocating large files in a non-contiguous fashion: 
+    - the file is split into fragments which are allocated sequentially, 
+        but the fragments themselves can be scattered across the disk.
+    - File systems generally try to avoid such fragmentation because it 
+        decreases performance, but if a file gradually increases in size, 
+        there might be no other option than to fragment it
+    - In addition, many file systems support sparse files with holes: 
+        - regions of null bytes for which no backing 
+          storage has been allocated by the file system
+    - When the holes are finally overwritten with data, 
+        fragmentation can occur as well.
+
+- Explicit allocation of storage for yet-unwritten parts of the file 
+    can help the system to avoid fragmentation
+    - Additionally, if storage pre-allocation fails, it is possible to 
+        report the out-of-disk error early, often without 
+        filling up the entire disk
+    - However, due to deduplication, copy-on-write semantics, and file compression, 
+        such pre-allocation may not reliably prevent the out-of-disk-space 
+        error from occurring later
+    - Checking for write errors is still required, and writes to memory-mapped 
+        regions created with mmap can still result in SIGBUS.
+
+- Function: int posix_fallocate (int fd, off_t offset, off_t length)
+    - Preliminary: | MT-Safe | AS-Safe | AC-Safe | See POSIX Safety Concepts.
+    - Allocate backing store for the region of length bytes starting 
+        at byte offset in the file for the descriptor fd
+        - The file length is increased to ‘length + offset’ if necessary.
+        - fd must be a regular file opened for writing, or EBADF is returned
+            - If there is insufficient disk space to fulfill the 
+              allocation request, ENOSPC is returned.
+    - Note: If fallocate is not available (because the file system does not support it), 
+            posix_fallocate is emulated, which has the following drawbacks:
+
+
+
+
