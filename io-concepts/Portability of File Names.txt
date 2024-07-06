@@ -1,0 +1,24 @@
+1.
+
+The rules for the syntax of file names discussed in File Names, are the rules normally 
+used by GNU systems and by other POSIX systems. However, other 
+operating systems may use other conventions.
+
+2.
+
+There are two reasons why it can be important for you to be aware 
+of file name portability issues:
+- If your program makes assumptions about file name syntax, or 
+    contains embedded literal file name strings, it is more difficult 
+    to get it to run under other operating systems that 
+    use different syntax conventions.
+- Even if you are not concerned about running your program on machines 
+    that run other operating systems, it may still be possible to access files 
+    that use different naming conventions. For example, you may be able to access 
+    file systems on another computer running a different operating system over a 
+    network, or read and write disks in formats used by other operating systems.
+
+
+
+
+

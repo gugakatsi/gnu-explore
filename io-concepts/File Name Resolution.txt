@@ -1,0 +1,54 @@
+1.
+
+A file name consists of file name components separated by slash (‘/’) characters. 
+On the systems that the GNU C Library supports, multiple successive ‘/’ characters 
+are equivalent to a single ‘/’ character.
+
+2.
+
+The process of determining what file a file name refers to is called file name resolution.
+- This is performed by examining the components that make up a file name in left-to-right 
+    order, and locating each successive component in the directory 
+    named by the previous component
+- Of course, each of the files that are referenced as directories must actually exist,
+    be directories instead of regular files, and have the appropriate permissions to 
+    be accessible by the process; otherwise the file name resolution fails.
+
+3.
+
+If a file name begins with a ‘/’, the first component in the file name is located 
+in the root directory of the process (usually all processes on the 
+system have the same root directory)
+- Such a file name is called an absolute file name.
+
+4.
+
+Otherwise, the first component in the file name is located in the current 
+working directory (see Working Directory). 
+- This kind of file name is called a relative file name.
+
+5.
+
+The file name components . (“dot”) and .. (“dot-dot”) have special meanings.
+- Every directory has entries for these file name components
+- The file name component . refers to the directory itself, while the file name 
+    component .. refers to its parent directory (the directory that contains 
+    the link for the directory in question)
+- As a special case, .. in the root directory refers to the root directory itself, 
+    since it has no parent; thus /.. is the same as /.
+
+6.
+
+Here are some examples of file names:
+- /a
+- /a/b
+- a
+- /a/./b
+- ./a
+- ../a
+
+
+
+
+
+

@@ -1,0 +1,15 @@
+1.
+
+Functions that accept file name arguments usually detect these errno error conditions 
+relating to the file name syntax or trouble finding the named file. 
+These errors are referred to throughout this manual as the usual file name errors.
+
+- EACCES
+- ENAMETOOLONG
+- ENOENT
+- ENOTDIR
+- ELOOP
+    Too many symbolic links were resolved while trying to look up the file name. 
+    The system has an arbitrary limit on the number of symbolic links that may 
+    be resolved in looking up a single file name, as a primitive way to detect 
+    loops. See Symbolic Links.
