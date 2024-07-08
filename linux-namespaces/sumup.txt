@@ -1,0 +1,16 @@
+1. Is this linux feature and mainly why 
+2. Where is API's located
+3. How it works? (...)
+4. Files?
+
+1. Yes it's linux feature since 2002, big milestone, some filesystem has not even implemented USER_NAMESPACE 
+2. '#include <sched.h>' for example -> all of this libs part of GNU C LIBRARY (glibc) on linux systems
+3. 
+4. List:
+    Mount Namespace: /proc/<PID>/ns/mnt
+    UTS Namespace: /proc/<PID>/ns/uts
+    IPC Namespace: /proc/<PID>/ns/ipc
+    PID Namespace: /proc/<PID>/ns/pid
+    Network Namespace: /proc/<PID>/ns/net
+    User Namespace: /proc/<PID>/ns/user
+    Cgroup Namespace: /proc/<PID>/ns/cgroup (if supported)

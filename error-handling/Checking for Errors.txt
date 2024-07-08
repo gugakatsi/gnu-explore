@@ -1,0 +1,71 @@
+1.
+
+Most library functions return a special value to indicate that they have failed
+- The special value is typically -1, a null pointer, or a constant such as EOF 
+    that is defined for that purpose
+- But this return value tells you only that an error has occurred
+- To find out what kind of error it was, you need to 
+    look at the error code stored in the variable errno
+- << This variable is declared in the header file errno.h. >>
+
+2.
+
+Variable: volatile int errno
+- The variable errno contains the system error number. 
+    > You can change the value of errno.
+- Since errno is declared volatile, it might be changed asynchronously by a signal handler
+    > see Defining Signal Handlers
+    > However, a properly written signal handler saves and 
+      restores the value of errno, so you generally do not 
+      need to worry about this possibility except when 
+      writing signal handlers.
+- The initial value of errno at program startup is zero
+    > In many cases, when a library function encounters an error, it will set 
+      errno to a non-zero value to indicate what specific error condition occurred
+    > The documentation for each function lists the error conditions 
+      that are possible for that function
+    > Not all library functions use this mechanism; 
+      some return an error code directly, instead.
+
+3.
+
+All the error codes have symbolic names; they are macros defined in errno.h. 
+- The names start with ‘E’ and an upper-case letter or digit; you should
+  consider names of this form to be reserved names. See Reserved Names.
+
+4.
+
+The error code values are all positive integers and are all distinct, 
+with one exception: EWOULDBLOCK and EAGAIN are the same
+- Since the values are distinct, you can use them as labels in a switch statement
+- just don’t use both EWOULDBLOCK and EAGAIN
+- Your program should not make any other assumptions about the specific
+  values of these symbolic constants.
+
+5.
+
+The value of errno doesn’t necessarily have to correspond 
+to any of these macros, since some library functions might 
+return other error codes of their own for other situations
+- The only values that are guaranteed to be meaningful 
+  for a particular library function are the ones 
+  that this manual lists for that function.
+
+6.
+
+!!
+Except on GNU/Hurd systems, almost any system call can return EFAULT if
+it is given an invalid pointer as an argument. Since this could only
+happen as a result of a bug in your program, and since it will not
+happen on GNU/Hurd systems, we have saved space by not mentioning 
+EFAULT in the descriptions of individual functions.
+!!
+
+7.
+
+In some Unix systems, many system calls can also return EFAULT 
+if given as an argument a pointer into the stack, and the kernel 
+for some obscure reason fails in its attempt to extend the stack
+- If this ever happens, you should probably try using statically 
+  or dynamically allocated memory instead of stack memory on that system.
+

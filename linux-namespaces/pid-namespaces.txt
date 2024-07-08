@@ -1,0 +1,83 @@
+1.
+
+The global resource isolated by PID namespaces is the process ID number space.
+- This means that processes in different PID namespaces can have the same process ID
+- PID namespaces are used to implement containers that can be migrated 
+  between host systems while keeping the same process IDs 
+  for the processes inside the container.
+
+2.
+
+As with processes on a traditional Linux (or UNIX) system, the process 
+IDs within a PID namespace are unique, and are assigned 
+sequentially starting with PID 1
+- Likewise, as on a traditional Linux system, PID 1—the init process—is special: 
+    it is the first process created within the namespace, 
+    and it performs certain management tasks within the namespace.
+
+3.
+
+[First investigations]
+
+The new child process starts execution in childFunc(), 
+which receives the last argument of the clone() call (argv[1]) as its argument. 
+- The purpose of this argument will become clear later.
+
+The childFunc() function displays the process ID and parent 
+process ID of the child created by clone() and
+concludes by executing the standard sleep program:
+`
+    printf("childFunc(): PID = %ld\n", (long) getpid());
+    printf("ChildFunc(): PPID = %ld\n", (long) getppid()); 
+    ...
+    execlp("sleep", "sleep", "1000", (char *) NULL);
+`
+
+The main virtue of executing the sleep program is that it provides us 
+with an easy way of distinguishing the child process from 
+the parent in process listings.
+- When we run this program, the first lines of output are as follows:
+`
+    $ su         # Need privilege to create a PID namespace
+    Password: 
+    # ./pidns_init_sleep /proc2
+    PID returned by clone(): 27656
+    childFunc(): PID  = 1
+    childFunc(): PPID = 0
+    Mounting procfs at /proc2
+`
+- The first two lines line of output from pidns_init_sleep show the 
+  PID of the child process from the perspective of 
+  two different PID namespaces:
+    - the namespace of the caller of clone() and 
+      the namespace in which the child resides
+    - In other words, the child process has two PIDs: 
+      27656 in the parent namespace, and 1 in the 
+      new PID namespace created by the clone() call.
+- The next line of output shows the parent process ID of the child, 
+  within the context of the PID namespace in which the child resides (i.e., the value returned by getppid())
+- The parent PID is 0, demonstrating a small quirk in the operation of PID namespaces.
+- As we detail below, PID namespaces form a hierarchy:
+    - a process can "see" only those processes contained 
+      in its own PID namespace and in the child namespaces 
+      nested below that PID namespace
+    - Because the parent of the child created by clone() is in a different namespace, 
+      the child cannot "see" the parent; therefore, getppid() 
+      reports the parent PID as being zero.
+
+4.
+
+For an explanation of the last line of output from pidns_init_sleep, 
+we need to return to a piece of code that we skipped when discussing
+the implementation of the childFunc() function.
+
+[ /proc/PID and PID namespaces ]
+
+
+
+ 
+
+
+
+
+

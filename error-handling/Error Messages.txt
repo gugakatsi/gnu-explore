@@ -1,0 +1,53 @@
+1.
+
+The library has functions and variables designed to make it easy for 
+your program to report informative error messages in 
+the customary format about the failure of a library call
+- The functions strerror and perror give you the standard
+  error message for a given error code
+- the variable program_invocation_short_name gives you 
+  convenient access to the name of the program 
+  that encountered the error.
+
+2.
+
+Function: char * strerror (int errnum)
+
+3.
+
+Function: char * strerror_l (int errnum, locale_t locale)
+
+4.
+
+...
+
+5.
+
+Variable: char * program_invocation_name
+
+
+6.
+
+Variable: char * program_invocation_short_name
+
+7.
+
+Function: void error (int status, int errnum, const char *format, …)
+
+8.
+
+Function: void error_at_line (int status, int errnum, const char *fname, unsigned int lineno, const char *format, …) ¶
+
+9.
+
+Variable: unsigned int error_message_count
+
+10.
+
+Function: void warn (const char *format, …)
+
+
+11.
+
+Function: void err (int status, const char *format, …)
+
