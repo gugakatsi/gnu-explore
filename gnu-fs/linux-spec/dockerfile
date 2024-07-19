@@ -1,18 +1,18 @@
-# linux image
+# Use the latest Debian image
 FROM debian:latest
 
-# update and install packs for c 
+# Update package list and install GCC and libc6-dev
 RUN apt-get update && \
     apt-get install -y gcc libc6-dev
 
-# create a working dir
+# Create a working directory
 WORKDIR /usr/src/gnu-fs-tests
 
-# Copy c code to 
+# Copy the C code and the shell script to the container
 COPY . .
 
-# Compile c code
-RUN gcc -o make-spec-files ./make-spec-files.c
+# Compile the C code
+RUN gcc -o trace-malloc-1 ./trace-malloc-1.c
 
-# What command to run when container starts
-CMD ["sudo ./make-spec-files"]
+# Specify the shell script as the entry point
+ENTRYPOINT ["./entrypoint.sh"]

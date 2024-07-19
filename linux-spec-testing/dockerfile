@@ -1,0 +1,19 @@
+# Use the latest Debian image
+FROM debian:latest
+
+# Update package list and install GCC, libc6-dev, and libc6-dbg
+RUN apt-get update && \
+    apt-get install -y gcc libc6-dev libc6-dbg && \
+    apt-get clean
+
+# Create a working directory
+WORKDIR /usr/src/gnu-linux-tests
+
+# Copy the C code and the shell script to the container
+COPY . .
+
+# Compile the C code
+RUN gcc -g -o trace-malloc-1 ./trace-malloc-1.c
+
+# Specify the shell script as the entry point
+ENTRYPOINT ["./entrypoint.sh"]

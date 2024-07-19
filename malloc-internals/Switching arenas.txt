@@ -1,0 +1,32 @@
+1.
+
+The arena to which a thread is attached is generally 
+viewed as an invariant that does not change over 
+the lifetime of the process
+- This invariant, while useful for explaining general concepts, is not true
+- The scenario for changing arenas looks like this:
+    - Thread fails to allocate memory from the attached arena
+        - Assumes we tried coalescing, searched free list, processed unsorted list etc.
+        - Assumes we tried to expand the heap but either the sbrk failed 
+          or creating the new mapping failed.
+    - If previously using a non-main arena with mmap'd heaps the 
+      thread is switched via arena_get_retry to the main arena 
+      with an sbrk-based heap, or switched to non-main arena 
+      (from free list or a new one) if previously using the main arena
+        - As an optimization this is not done if the process is 
+          single threaded, and we fail at this point returning 
+          ENOMEM (it is assumed that if sbrk did not work, and we 
+          tried mmap to extend the main arena, 
+          that a non-main arena will not work either).
+
+2.
+
+Note that a thread may change frequently between arenas 
+in low-memory conditions, switching from main-arena which 
+sbrk-based to a non-main arena which is mmap-based, 
+all in an attempt to find a heap with enough space 
+to satisfy the allocation.
+
+3.
+
+

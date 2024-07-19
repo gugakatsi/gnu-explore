@@ -1,0 +1,18 @@
+1. Overview of Malloc
+2. What is a Chunk?
+3. Arenas and Heaps
+4. Thread Local Cache (tcache)
+5. Malloc Algorithm
+6. Free Algorithm
+7. Realloc Algorithm
+8. Switching arenas
+9. Detecting heap corruption
+10. Platform-specific Thresholds and Constants
+11. TBD
+12. Colophon
+
+One Heap to malloc them all, One Heap to free them, One 
+Heap to coalesce, and in the memory bind them...
+
+
+

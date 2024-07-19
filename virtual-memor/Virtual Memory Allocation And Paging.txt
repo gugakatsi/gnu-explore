@@ -1,0 +1,29 @@
+1.
+
+This chapter describes how processes manage and use 
+memory in a system that uses the GNU C Library.
+
+2.
+
+The GNU C Library has several functions for dynamically 
+allocating virtual memory in various ways.
+- They vary in generality and in efficiency
+- The library also provides functions for controlling 
+  paging and allocation of real memory.
+
+3.
+
+Memory mapped I/O is not discussed in this chapter. See <Memory-mapped I/O>
+
+4.
+
+- Process Memory Concepts
+- Allocating Storage For Program Data
+- Resizing the Data Segment
+- Memory Protection
+- Locking Pages
+
+
+
+
+

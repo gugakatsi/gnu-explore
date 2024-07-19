@@ -1,0 +1,38 @@
+1.
+
+While this malloc is aware of multiple threads, that's pretty 
+much the extent of its awareness - it knows there are multiple threads
+- There is no code in this malloc to optimize it 
+  for NUMA architectures, coordinate 
+  thread locality, sort threads by core, etc.
+- It is assumed that the kernel will handle those 
+  issues sufficiently well.
+
+2.
+
+Each thread has a thread-local variable that 
+remembers which arena it last used
+- If that arena is in use when a thread needs to use it 
+  the thread will block to wait for the arena to become free
+-If the thread has never used an arena before then it may 
+  try to reuse an unused one, create a new one, or 
+  pick the next one on the global list.
+
+3.
+
+Each thread has a per-thread cache (called the tcache) 
+containing a small collection of chunks which can be 
+accessed without needing to lock an arena
+- These chunks are stored as an array of singly-linked lists, 
+  like fastbins, but with links pointing to the payload 
+    (user area) not the chunk header
+- Each bin contains one size chunk, so the array 
+    is indexed (indirectly) by chunk size
+- Unlike fastbins, the tcache is limited in how many 
+    chunks are allowed in each bin (tcache_count)
+- If the tcache bin is empty for a given requested size, 
+  the next larger sized chunk is not used (could cause internal 
+  fragmentation), instead the fallback is to use the normal malloc 
+  routines i.e. locking the thread's arena and working from there.
+
+

@@ -1,0 +1,20 @@
+1.
+
+The malloc subsystem undertakes reasonable attempts 
+to detect heap corruption throughout the code
+- Some checks detect errors consistently (e.g., passing a pointer which 
+  is not sufficiently aligned to free)
+- However, most checks are heuristic and can be fooled by completely 
+  fake chunks that look real (e.g., checks forward/backward linking of chunks)
+- If that happens, heap corruption may go unnoticed for some time, or might not be reported at all.
+
+2.
+
+The common forms of corruption are handled with calls to malloc_printerr;
+- these checks are always included in the code
+- Further checks use assert and are therefore disabled by building glibc with -DNDEBUG
+- In current glibc, both kinds of checks terminate the process via 
+  a call to __libc_messsage, which eventually calls abort
+- Very old versions of glibc supported continuing in the present of heap corruption,
+   but support for that has been removed.
+

@@ -1,0 +1,40 @@
+1.
+
+You can adjust some parameters for dynamic 
+memory allocation with the mallopt function.
+- This function is the general SVID/XPG interface, 
+  defined in malloc.h.
+
+2.
+
+Function: int mallopt (int param, int value) ¶
+- Preliminary: | MT-Unsafe init const:mallopt | 
+    AS-Unsafe init lock | AC-Unsafe init lock | See POSIX Safety Concepts.
+- When calling mallopt, the param argument 
+    specifies the parameter to be set, and value the new value to be set
+- Possible choices for param, as defined in malloc.h, are:
+    - M_MMAP_MAX
+        - The maximum number of chunks to allocate with mmap. 
+          Setting this to zero disables all use of mmap.
+        - The default value of this parameter is 65536.
+        - This parameter can also be set for the process at startup 
+          by setting the environment variable MALLOC_MMAP_MAX_ to the desired value.
+    - M_MMAP_THRESHOLD
+        - All chunks larger than this value are allocated outside the 
+          normal heap, using the mmap system call
+        - This way it is guaranteed that the memory for these 
+          chunks can be returned to the system on free
+        - Note that requests smaller than this threshold 
+          might still be allocated via mmap.
+    - M_PERTURB
+        - If non-zero, memory blocks are filled with values 
+          depending on some low order bits of this parameter 
+          when they are allocated (except when allocated by calloc) and freed
+        - 
+    - M_TOP_PAD
+    - M_TRIM_THRESHOLD
+    - M_ARENA_TEST
+    - M_ARENA_MAX
+
+
+

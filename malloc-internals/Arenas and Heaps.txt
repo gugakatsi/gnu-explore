@@ -1,0 +1,127 @@
+1.
+
+In order to efficiently handle multi-threaded applications, 
+glibc's malloc allows for more than one region 
+of memory to be active at a time
+- Thus, different threads can access different 
+  regions of memory without interfering with each other
+- These regions of memory are collectively called "arenas"
+- There is one arena, the "main arena", that corresponds 
+  to the application's initial heap.
+- There's a static variable in the malloc code that points 
+  to this arena, and each arena has a next pointer 
+  to link additional arenas.
+
+2.
+
+As pressure from thread collisions increases, additional 
+arenas are created via mmap to relieve the pressure
+- The number of arenas is capped at eight times 
+  the number of CPUs in the system (unless the user 
+  specifies otherwise, see mallopt), which means a heavily 
+  threaded application will still see some contention, but 
+  the trade-off is that there will be less fragmentation.
+
+3.
+
+Each arena structure has a mutex in it which is 
+used to control access to that arena
+- Note that some operations, such as access to the fastbins, 
+  can be done with atomic operations and do not need to lock the arena
+- All other operations require that the thread take a lock on the arena
+- Contention for this mutex is the reason why multiple arenas are created 
+  -> threads assigned to different arenas need not wait for each other
+- Threads will automatically switch to unused (unlocked) 
+  arenas if contention requires it.
+
+4.
+
+Each arena obtains memory from one or more heaps
+- The main arena uses the program's initial heap 
+  (starting right after .bss et al).
+- Additional arenas allocate memory for their heaps via mmap, 
+  adding more heaps to their list of heaps as older heaps are used up
+- Each arena keeps track of a special "top" chunk, which is typically 
+  the biggest available chunk, and also refers to the most 
+  recently allocated heap.
+
+5.
+
+Memory for allocated arenas is, conveniently, taken 
+from the initial heap for that arena:
+
+6.
+
+Within each arena, chunks are either in use by the application 
+or they're free (available)
+- In-use chunks are not tracked by the arena
+- Free chunks are stored in various lists based on size and 
+  history, so that the library can quickly find suitable 
+  chunks to satisfy allocation requests
+- The lists, called "bins", are:
+    - Fast
+        [
+            - Small chunks are stored in size-specific bins,
+            - Chunks added to a fast bin ("fastbin") are not combined with 
+              adjacent chunks - the logic is minimal to keep access fast (hence the name).
+            - Fastbin chunks are stored in an array of singly-linked lists, 
+              since they're all the same size and chunks in the middle 
+              of the list need never be accessed.
+        ]
+    - Unsorted
+        [
+            - When chunks are free'd they're initially stored in a single bin
+            - They're sorted later, in malloc, in order to give them one chance to be quickly re-used
+            - This also means that the sorting logic only needs to exist at one point - 
+                everyone else just puts free'd chunks into this bin, and they'll get sorted later
+            - The "unsorted" bin is simply the first of the regular bins.
+        ]
+    - Small
+        [
+            - The normal bins are divided into "small" bins, where each 
+              chunk is the same size, and "large" bins, where chunks are a range of sizes
+            - When a chunk is added to these bins, they're first combined with 
+                adjacent chunks to "coalesce" them into larger chunks
+            - Thus, these chunks are never adjacent to other such chunks 
+                (although they may be adjacent to fast or unsorted chunks,
+                 and of course in-use chunks)
+            - Small and large chunks are doubly-linked so that chunks may be 
+                removed from the middle (such as when they're combined with newly free'd chunks).
+        ]
+    - Large
+        [
+            - A chunk is "large" if its bin may contain more than one size
+            - For small bins, you can pick the first chunk and just use it
+            - For large bins, you have to find the "best" chunk, and possibly 
+              split it into two chunks (one the size you need, and 
+              one for the remainder).
+        ]
+
+
+7.
+
+Note: in the diagram above (and below), all the 
+pointers are to a "chunk" (mchunkptr)
+- Since the bins are not chunks (they're arrays of fwd/bck pointers), 
+  a hack is used to provide an mchunkptr to a chunk-like object 
+  which overlaps the bins "just right" so that the mchunkptr's 
+  fwd and bck fields can be used to access the appropriate bin.
+
+8.
+
+Because of the need to find the "best" fit for large chunks, 
+large chunks have an additional doubly-linked list linking 
+the first of each size in the list, and chunks are sorted by size, 
+largest through smallest
+- This allows malloc to quickly scan for the first 
+  chunk that's big enough
+- Note: if multiple chunks of a given size are present, 
+  the second one is typically the chosen one, so that 
+  the next-size linked list need not be adjusted
+- Chunks inserted into the list are added after a chunk 
+  of the same size, for the same reason
+- Note that the *_nextsize pointers may be NULL, and may 
+  point to its own chunk forming a loop of one, in 
+  addition to larger loops.
+
+

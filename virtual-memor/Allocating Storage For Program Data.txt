@@ -1,0 +1,16 @@
+1.
+
+This section covers how ordinary programs manage
+storage for their data, including the famous malloc 
+function and some fancier facilities special to the
+GNU C Library and GNU Compiler.
+
+2.
+
+- Memory Allocation in C Programs
+- The GNU Allocator
+- Unconstrained Allocation
+- Allocation Debugging
+- Replacing malloc
+- Obstacks
+- Automatic Storage with Variable Size
