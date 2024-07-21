@@ -1,0 +1,16 @@
+1.
+
+// TODO 1: malloc is supposed to return a pointer 
+//          “which is suitably aligned for any built-in type”. 
+//          Does our malloc do that? If so, why? If not, fix the alignment. 
+//          Note that “any built-in type” is basically up to 8 bytes for 
+//          C because SSE/AVX types aren't built-in types.
+
+2.
+
+“which is suitably aligned for any built-in type” ?
+- why 
+- what
+- Built-in types?
+- How built-in types get aligned and why
+- Example scenario

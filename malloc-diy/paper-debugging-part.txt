@@ -1,0 +1,191 @@
+1.
+
+Let's talk about debugging! If you're familiar with using a 
+debugger to set breakpoints, inspect memory, and step 
+through code, you can skip this section and go straight to the exercises.
+
+2.
+
+This section assumes you can figure out how to install gdb on your system
+- If you're on a mac, you may want to just use lldb and translate the commands appropriately
+- Since I don't know what bugs you might run into, I'm going to introduce a couple of bugs and show how I'd track them down.
+
+3.
+
+First, we need to figure out how to run gdb without having it segfault
+- If ls segfaults, and we try to run gdb ls, gdb is almost certainly 
+  going to segfault, too. We could write a wrapper to do this, but gdb also supports this
+- If we start gdb and then run set environment 
+  LD_PRELOAD=./malloc.so before running the program, LD_PRELOAD will work as normal.
+
+4.
+
+`
+$ gdb /bin/ls
+(gdb) set environment LD_PRELOAD=./malloc.so
+(gdb) run
+Program received signal SIGSEGV, Segmentation fault.
+0x00007ffff7bd7dbd in free (ptr=0x0) at malloc.c:113
+113       assert(block_ptr->free == 0);
+`
+
+5.
+
+As expected, we get a segfault. We can look around 
+with list to see the code near the segfault.
+`
+(gdb) list
+108     }
+109
+110     void free(void *ptr) {
+111       // TODO: consider merging blocks once splitting blocks is implemented.
+112       struct block_meta* block_ptr = get_block_ptr(ptr);
+113       assert(block_ptr->free == 0);
+114       assert(block_ptr->magic == 0x77777777 || block_ptr->magic == 0x12345678);
+115       block_ptr->free = 1;
+116       block_ptr->magic = 0x55555555;
+117     }
+`
+
+6.
+
+And then we can use p (for print) to see what's going on with the variables here:
+`
+(gdb) p ptr
+$6 = (void *) 0x0
+(gdb) p block_ptr
+$7 = (struct block_meta *) 0xffffffffffffffe8
+`
+
+7.
+
+ptr is 0, i.e., NULL, which is the cause of the problem: 
+`we forgot to check for NULL.`
+
+8.
+
+Now that we've figured that out, let's try a slightly harder bug. Let's 
+say that we decided to replace our struct with
+`
+struct block_meta {
+  size_t size;
+  struct block_meta *next;
+  int free;
+  int magic;    // For debugging only. TODO: remove this in non-debug mode.
+  char data[1];
+};
+`
+
+9.
+
+and then return block->data instead of block+1 from malloc, 
+with no other changes. 
+- This seems pretty similar to what we're already doing -- 
+  we just define a member that points to the end of the struct, 
+  and return a pointer to that.
+
+10.
+
+But here's what happens if we try to use our new malloc:
+`
+$ /bin/ls
+Segmentation fault (core dumped)
+gdb /bin/ls
+(gdb) set environment LD_PRELOAD=./malloc.so
+(gdb) run
+`
+
+11.
+
+Program received signal SIGSEGV, Segmentation fault.
+_IO_vfprintf_internal (s=s@entry=0x7fffff7ff5f0, format=format@entry=0x7ffff7567370 "%s%s%s:%u: %s%sAssertion `%s' failed.\n%n", ap=ap@entry=0x7fffff7ff718) at vfprintf.c:1332
+1332    vfprintf.c: No such file or directory.
+1327    in vfprintf.c
+
+
+12.
+
+This isn't as nice as our last error -- we can see that one 
+of our asserts failed, but gdb drops us into some print 
+function that's being called when the assert fails. 
+- But that print function uses our buggy malloc and blows up!
+
+13.
+
+One thing we could do from here would be to inspect ap 
+to see what assert was trying to print:
+`
+(gdb) p *ap
+$4 = {gp_offset = 16, fp_offset = 48, overflow_arg_area = 0x7fffff7ff7f0, reg_save_area = 0x7fffff7ff730}
+`
+
+14.
+
+That would work fine
+- we could poke around until we figure out what's supposed 
+  to get printed and figure out the fail that way
+- Some other solutions would be to write our own custom assert 
+  or to use the right hooks to prevent assert from using our malloc.
+
+15.
+
+Some other solutions would be to write our own custom assert 
+or to use the right hooks to prevent assert from using our malloc.
+
+16.
+
+But in this case, we know there are only a few asserts in our code
+- The one in malloc checking that we don't try to use this in a multithreaded 
+  program and the two in free checking that we're not freeing something we shouldn't. 
+- Let's look at free first, by setting a breakpoint:
+`
+$ gdb /bin/ls
+(gdb) set environment LD_PRELOAD=./malloc.so
+(gdb) break free
+Breakpoint 1 at 0x400530
+(gdb) run /bin/ls
+
+Breakpoint 1, free (ptr=0x61c270) at malloc.c:112
+112       if (!ptr) {
+`
+
+17.
+
+I'm using p/x instead of p so we can see it in hex.
+- The magic field is 0, which should be impossible for 
+  a valid struct that we're trying to free
+- Maybe get_block_ptr is returning a bad offset? We have ptr available 
+  to us, so we can just inspect different offsets
+- Since it's a void *, we'll have to cast it so that 
+  gdb knows how to interpret the results.
+`
+(gdb) p sizeof(struct block_meta)
+$12 = 32
+(gdb) p/x *(struct block_meta*)(ptr-32)
+$13 = {size = 0x0, next = 0x78, free = 0x0, magic = 0x0, data = {0x0}}
+(gdb) p/x *(struct block_meta*)(ptr-28)
+$14 = {size = 0x7800000000, next = 0x0, free = 0x0, magic = 0x0, data = {0x78}}
+(gdb) p/x *(struct block_meta*)(ptr-24)
+$15 = {size = 0x78, next = 0x0, free = 0x0, magic = 0x12345678, data = {0x6e}}
+`
+
+18.
+
+If we back off a bit from the address we're using, 
+we can see that the correct offset is 24 and not 32
+- What's happening here is that structs get padded,
+  so that sizeof(struct block_meta) is 32, even though 
+  the last valid member is at 24
+- If we want to cut out that extra space, we need to fix get_block_ptr.
+
+
+
+
+
+
+
+
+
+
+
+

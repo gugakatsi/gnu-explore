@@ -1,0 +1,34 @@
+1.
+
+Personally, this sort of thing never sticks with me unless 
+I work through some exercises, so I'll leave a couple 
+exercises here for anyone who's interested.
+
+2.
+
+malloc is supposed to return a pointer “which is suitably aligned for any built-in type”. 
+- Does our malloc do that? If so, why? If not, fix the alignment. 
+- Note that “any built-in type” is basically up to 8 bytes for 
+  C because SSE/AVX types aren't built-in types.
+
+3.
+
+Our malloc is really wasteful if we try to re-use an existing block 
+and we don't need all of the space
+- Implement a function that will split up blocks so that 
+  they use the minimum amount of space necessary
+
+4.
+
+After doing 2, if we call malloc and free lots of times with random sizes, 
+we'll end up with a bunch of small blocks that can only be re-used 
+when we ask for small amounts of space
+- Implement a mechanism to merge adjacent free blocks together 
+  so that any consecutive free blocks will get merged into a single block.
+
+5.
+
+Find bugs in the existing code!
+- I haven't tested this much, so I'm sure there are bugs, 
+  even if this basically kinda sorta works.
+
